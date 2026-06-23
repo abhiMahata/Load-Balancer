@@ -3,7 +3,6 @@ import { io } from 'socket.io-client';
 import ControlPanel from './components/ControlPanel';
 import NetworkGraph from './components/NetworkGraph';
 import MetricsDashboard from './components/MetricsDashboard';
-import { Server, Activity, Database } from 'lucide-react';
 
 const socket = io('http://localhost:4000');
 
@@ -56,9 +55,11 @@ function App() {
     <div className="app-container">
       {/* Left Sidebar */}
       <div className="glass-panel">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-          <Activity color="#3b82f6" size={28} />
-          <h1>Nexus Balancer</h1>
+        <div style={{ marginBottom: '16px' }}>
+          <h2>Configuration</h2>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+            Select the routing algorithm and adjust the simulated traffic volume (Requests Per Second). Enable Auto Scaling to allow the system to dynamically provision or terminate servers based on the active connection load.
+          </p>
         </div>
         
         <ControlPanel 
@@ -92,15 +93,25 @@ function App() {
       </div>
 
       {/* Main Graph Area */}
-      <div className="glass-panel" style={{ padding: '0', background: 'transparent', border: 'none', boxShadow: 'none' }}>
-         <NetworkGraph servers={state.servers} packets={packets} onKillServer={handleKillServer} onReviveServer={handleReviveServer} />
+      <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ marginBottom: '16px' }}>
+          <h2>Live Simulation</h2>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+            This visualization shows the Load Balancer (LB) receiving incoming requests and distributing them as packets to the backend server pool. Click on any server to simulate a hardware failure or to revive a crashed instance. Traffic will automatically bypass crashed instances.
+          </p>
+        </div>
+        <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+          <NetworkGraph servers={state.servers} packets={packets} onKillServer={handleKillServer} onReviveServer={handleReviveServer} />
+        </div>
       </div>
 
       {/* Right Sidebar */}
       <div className="glass-panel">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-          <Database color="#10b981" size={24} />
-          <h2>Live Metrics</h2>
+        <div style={{ marginBottom: '16px' }}>
+          <h2>System Metrics</h2>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+            Real-time telemetry of the cluster. Tracks total request volume, success/error rates based on server health, average response latency, and the number of requests waiting in the load balancer queue.
+          </p>
         </div>
         
         <MetricsDashboard metrics={state.metrics} />
